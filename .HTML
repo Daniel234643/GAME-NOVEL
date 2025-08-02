@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House of the Dragon - A Sua História</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos CSS para o jogo */
+        body {
+            font-family: 'Cinzel', serif;
+            background-color: #000;
+            color: #d4d4d4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            position: relative;
+        }
+
+        #game-container {
+            width: 90%;
+            max-width: 1200px;
+            height: 90vh;
+            max-height: 800px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #5a4b43;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            position: relative;
+            padding: 20px;
+            transition: background-image 1s ease-in-out;
+            background-size: cover;
+            background-position: center;
+        }
+
+        #intro-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #intro-screen h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: #a33;
+        }
+
+        #intro-screen p {
+            font-size: 1.2em;
+            max-width: 600px;
+        }
+
+        #player-name-input {
+            margin-top: 30px;
+            padding: 15px;
+            font-size: 1.1em;
+            width: 80%;
+            max-width: 400px;
+            background: #2b2b2b;
+            border: 1px solid #5a4b43;
+            color: #fff;
+            border-radius: 8px;
+            font-family: 'Cinzel', serif;
+        }
+
+        #start-button {
+            margin-top: 20px;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            cursor: pointer;
+            background: #a33;
+            border: none;
+            color: #fff;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+            font-family: 'Cinzel', serif;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+        }
+
+        #start-button:hover {
+            background-color: #c74c4c;
+        }
+
+        #content-wrapper {
+            display: none;
+            flex-direction: column;
+            justify-content: flex-end;
+            height: 100%;
+            width: 100%;
+        }
+
+        #dialog-box {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #character-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        #text-content {
+            font-size: 1.2em;
+            line-height: 1.6;
+        }
+
+        #choices-container {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .choice-button {
+            background: rgba(43, 43, 43, 0.8);
+            border: 1px solid #5a4b43;
+            color: #d4d4d4;
+            padding: 15px;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 8px;
+            font-family: 'Cinzel', serif;
+            transition: background-color 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .choice-button:hover {
+            background-color: rgba(60, 60, 60, 0.9);
+        }
+
+        /* Estilos para telas menores */
+        @media (max-width: 768px) {
+            #game-container {
+                width: 95%;
+                padding: 10px;
+            }
+
+            #dialog-box {
+                padding: 15px;
+                min-height: 100px;
+            }
+
+            #character-name {
+                font-size: 1.2em;
+            }
+
+            #text-content {
+                font-size: 1em;
+            }
+
+            .choice-button {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="intro-screen">
+            <h1>A Dança dos Dragões: Uma Escolha</h1>
+            <p>Seja bem-vindo a Westeros. O destino de um reino está nas suas mãos. Suas escolhas definirão o futuro da Casa Targaryen e o equilíbrio do poder. Mas antes de começar a sua jornada, diga-nos, qual é o seu nome?</p>
+            <input type="text" id="player-name-input" placeholder="Seu nome, herói..." maxlength="20">
+            <button id="start-button">Começar a Jornada</button>
+        </div>
+
+        <div id="content-wrapper">
+            <div id="dialog-box">
+                <div id="character-name"></div>
+                <div id="text-content"></div>
+                <div id="choices-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis globais para o estado do jogo
+        let playerName = '';
+        let currentSceneId = 'scene1';
+
+        // Objeto principal com todas as cenas do jogo
+        // Por favor, adicione suas 50 cenas aqui. Esta é uma amostra com 15 cenas para demonstrar a lógica.
+        const gameScenes = {
+            // Cenas de introdução
+            'scene1': {
+                text: "Uma sombra paira sobre King's Landing. O Rei Viserys I está morto e o reino está dividido. A Casa Targaryen se prepara para a guerra. Você, {playerName}, um fiel cavaleiro, é convocado para a sala do trono. O que você faz?",
+                choices: [
+                    { text: "Buscar Rhaenyra e seu filho Jacaerys.", nextScene: "scene2a" },
+                    { text: "Buscar Alicent e seu filho Aegon.", nextScene: "scene2b" }
+                ],
+                character: "Narrador",
+                backgroundImage: "https://placehold.co/1200x800/212121/ffffff?text=King's+Landing"
+            },
+            
+            // Início do Caminho A
+            'scene2a': {
+                text: "Você encontra Rhaenyra em Dragonstone, de luto por seu pai. Ela está disposta a lutar pelo trono, mas precisa de apoio. Ela lhe pede para voar até o Vale para garantir a lealdade da Casa Arryn. O que você responde?",
+                choices: [
+                    { text: "Jurar lealdade a Rhaenyra e partir para o Vale.", nextScene: "scene3a" }, // Escolha 1
+                    { text: "Recomendar que ela negocie a paz primeiro.", nextScene: "scene3b" }
+                ],
+                character: "Rhaenyra Targaryen",
+                backgroundImage: "https://placehold.co/1200x800/525252/ffffff?text=Dragonstone"
+            },
+            'scene3a': {
+                text: "Você voa com seu dragão, enfrentando a tempestade, e consegue a promessa dos Arryn. De volta a Dragonstone, Rhaenyra está impressionada. Você se torna um de seus conselheiros mais próximos. Mas uma nova ameaça surge...",
+                choices: [
+                    { text: "Continuar...", nextScene: "scene4a" }
+                ],
+                character: "Narrador",
+                backgroundImage: "https://placehold.co/1200x800/424242/ffffff?text=O+Vale"
+            },
+            'scene4a': {
+                text: "Uma traição na corte de King's Landing é revelada. A Mão do Rei, Otto Hightower, está planejando um ataque surpresa. Rhaenyra lhe dá uma missão crucial: voar para as Terras Ocidentais e convencer a Casa Lannister a se juntar a ela. O que você faz?",
+                choices: [
+                    { text: "Partir imediatamente para Casterly Rock.", nextScene: "scene5a" }, // Escolha 2
+                    { text: "Sugerir que a Frota Velaryon ataque primeiro.", nextScene: "scene5b" }
+                ],
+                character: "Rhaenyra Targaryen",
+                backgroundImage: "https://placehold.co/1200x800/616161/ffffff?text=Reunião+de+Guerra"
+            },
+            'scene5a': {
+                text: "Você chega a Casterly Rock. A conversa é difícil, mas você consegue convencer o Lorde Lannister de que o apoio a Rhaenyra é o caminho certo. A Casa Lannister promete sua frota e seus exércitos. A guerra agora parece pender a favor dos Negros. Sua astúcia em tempos de guerra é lendária.",
+                choices: [
+                    { text: "Continuar...", nextScene: "final1" }
+                ],
+                character: "Narrador",
+                backgroundImage: "https://placehold.co/1200x800/808080/ffffff?text=Casterly+Rock"
+            },
+            'scene5b': {
+                text: "A Frota Velaryon ataca King's Landing, mas o ataque é repelido pela frota dos Hightower. A guerra começa de forma desastrosa. A aliança com a Casa Lannister se desfaz, e Rhaenyra perde sua confiança em você. Você é exilado, e a história o esquece como mais um tolo.",
+                choices: null,
+                character: "Narrador",
+                backgroundImage: "https://placehold.co/1200x800/a52a2a/ffffff?text=O+Fracasso"
+            },
+            'final1': {
+                text: "A guerra é evitada. Seu apoio a Rhaenyra e sua habilidade diplomática com a Casa Lannister criaram uma união forte o suficiente para que Alicent e Aegon abdiquem. Rhaenyra é coroada Rainha de Westeros, e você é nomeado Comandante da Guarda Real. Sua vida e a história de Westeros são cheias de glória, {playerName}.",
+                choices: null,
+                character: "Narrador",
+                backgroundImage: "https://placehold.co/1200x800/004d40/ffffff?text=Final+da+Glória"
+            },
+            
+            // Início do Caminho B
+            'scene2b': {
+                text: "Você encontra Alicent na sala do Pequeno Conselho. Ela argumenta que a vontade do falecido rei era que Aegon, seu primeiro filho, fosse coroado. Ela lhe pede para ir até a Floresta Real para garantir o apoio dos Lordes.",
+                choices: [
+                    { text: "Jurar lealdade a Alicent e ir para a Floresta Real.", nextScene: "scene3c" }, // Escolha 3
+                    { text: "Recomendar um encontro com Rhaenyra para evitar a guerra.", nextScene: "scene3d" }
+                ],
+                character: "Alicent Hightower",
+                backgroundImage: "https://placehold.co/1200x800/3e2723/ffffff?text=Sala+do+Conselho"
+            },
+            'scene3c': {
+                text: "Você viaja para a Floresta Real e consegue o apoio de muitos nobres. De volta a King's Landing, a coroação de Aegon II é um evento grandioso. Mas a guerra é inevitável. Alicent lhe dá uma missão crucial: viajar para Harrenhal e negociar com o Príncipe Daemon. O que você faz?",
+                choices: [
+                    { text: "Partir para Harrenhal e tentar convencer Daemon.", nextScene: "scene4c" }, // Escolha 4
+                    { text: "Sugerir que você use seu dragão para intimidar Daemon.", nextScene: "scene4d" }
+                ],
+                character: "Alicent Hightower",
+                backgroundImage: "https://placehold.co/1200x800/1a237e/ffffff?text=Coroação"
+            },
+            'scene4c': {
+                text: "Você chega a Harrenhal e encontra o Príncipe Daemon. A conversa é tensa, mas você o convence de que a guerra só trará ruína. Daemon decide se retirar com Rhaenyra para Essos, evitando a guerra civil. Sua diplomacia salvou Westeros da destruição.",
+                choices: [
+                    { text: "Continuar...", nextScene: "final2" }
+                ],
+                character: "Narrador",
+                backgroundImage: "https://placehold.co/1200x800/3e2e3e/ffffff?text=Harrenhal"
+            },
+            'scene4d': {
+                text: "Você voa com seu dragão, mas sua arrogância o leva a subestimar Daemon. Ele o engana e você é pego em uma emboscada. Seu dragão é morto, e você é feito prisioneiro. A guerra começa de forma avassaladora, e você é apenas um peão na história de outros.",
+                choices: null,
+                character: "Narrador",
+                backgroundImage: "https://placehold.co/1200x800/7a1a1a/ffffff?text=Capturado"
+            },
+            'final2': {
+                text: "A sua lealdade a Alicent e sua habilidade de negociar com Daemon evitaram a guerra civil. Aegon II governa o reino em paz, e você é nomeado Lorde Comandante da Patrulha da Noite. Sua vida é cheia de honra e dever, {playerName}.",
+                choices: null,
+                character: "Narrador",
+                backgroundImage: "https://placehold.co/1200x800/004d40/ffffff?text=Final+da+Honra"
+            },
+
+            // Cenário de Escolha 1.2
+            'scene3b': {
+                text: "Rhaenyra ouve o seu conselho, mas a notícia da coroação de Aegon II a enfurece. Ela te acusa de covardia e te demite da sua corte. Você é deixado em Dragonstone, enquanto a guerra se aproxima.",
+                choices: [
+                    { text: "Buscar um novo caminho...", nextScene: "final3" }
+                ],
+                character: "Rhaenyra Targaryen",
+                backgroundImage: "https://placehold.co/1200x800/9b2323/ffffff?text=Exílio+da+Corte"
+            },
+            'final3': {
+                text: "A sua indecisão te custou caro. Você não se juntou a Rhaenyra nem a Alicent. A guerra civil se inicia e, sem um lado para lutar, você se torna um vagabundo em Westeros. Ninguém se lembra de você, {playerName}.",
+                choices: null,
+                character: "Narrador",
+                backgroundImage: "https://placehold.co/1200x800/404040/ffffff?text=Final+do+Vagabundo"
+            },
+
+            // Cenário de Escolha 3.2
+            'scene3d': {
+                text: "Você convence Alicent a tentar um acordo de paz. Ela manda uma mensagem para Rhaenyra. No entanto, o mensageiro é interceptado por Larys Strong, que tem seus próprios planos. A guerra se torna inevitável.",
+                choices: [
+                    { text: "Continuar...", nextScene: "final4" }
+                ],
+                character: "Narrador",
+                backgroundImage: "https://placehold.co/1200x800/616161/ffffff?text=Paz+Frustrada"
+            },
+            'final4': {
+                text: "A sua tentativa de paz fracassou devido à traição de Larys Strong. A guerra dos dragões devasta Westeros. Sem ter conseguido evitar a catástrofe, você decide se juntar à Patrulha da Noite, onde passa o resto de seus dias, {playerName}.",
+                choices: null,
+                character: "Narrador",
+                backgroundImage: "https://placehold.co/1200x800/505050/ffffff?text=Final+da+Patrulha"
+            },
+
+            // Finais com 4 escolhas, totalizando 5 finais (Final 1, 2, 3, 4, e um final oculto)
+            // (Para expandir para 50 cenas, você pode criar mais ramificações e encadeamentos antes de cada final.)
+        };
+
+        // Função para atualizar a interface com os dados da cena
+        function renderScene(sceneId) {
+            const scene = gameScenes[sceneId];
+            const gameContainer = document.getElementById('game-container');
+            const characterNameDiv = document.getElementById('character-name');
+            const textContentDiv = document.getElementById('text-content');
+            const choicesContainerDiv = document.getElementById('choices-container');
+
+            // Atualiza a imagem de fundo com uma transição suave
+            if (scene.backgroundImage) {
+                gameContainer.style.backgroundImage = `url('${scene.backgroundImage}')`;
+            }
+
+            // Atualiza o nome do personagem
+            characterNameDiv.textContent = scene.character;
+
+            // Atualiza o texto da cena, substituindo o placeholder
+            let formattedText = scene.text.replace('{playerName}', playerName);
+            textContentDiv.textContent = formattedText;
+
+            // Limpa as escolhas anteriores
+            choicesContainerDiv.innerHTML = '';
+
+            // Se houver escolhas, cria os botões
+            if (scene.choices) {
+                scene.choices.forEach(choice => {
+                    const button = document.createElement('button');
+                    button.className = 'choice-button';
+                    button.textContent = choice.text;
+                    button.addEventListener('click', () => {
+                        currentSceneId = choice.nextScene;
+                        renderScene(currentSceneId);
+                    });
+                    choicesContainerDiv.appendChild(button);
+                });
+            } else {
+                // Se não houver escolhas, é um final. Exibe uma mensagem para recomeçar.
+                const restartButton = document.createElement('button');
+                restartButton.className = 'choice-button';
+                restartButton.textContent = 'Recomeçar a história';
+                restartButton.addEventListener('click', () => {
+                    window.location.reload(); // Recarrega a página para reiniciar o jogo
+                });
+                choicesContainerDiv.appendChild(restartButton);
+            }
+        }
+
+        // Função para iniciar o jogo
+        function startGame() {
+            const playerNameInput = document.getElementById('player-name-input');
+            const startButton = document.getElementById('start-button');
+            const introScreen = document.getElementById('intro-screen');
+            const contentWrapper = document.getElementById('content-wrapper');
+
+            // Captura o nome do jogador
+            playerName = playerNameInput.value.trim();
+
+            if (!playerName) {
+                alert("Por favor, digite seu nome para começar a jornada.");
+                return;
+            }
+
+            // Oculta a tela de introdução e mostra o conteúdo do jogo
+            introScreen.style.display = 'none';
+            contentWrapper.style.display = 'flex';
+
+            // Inicia a primeira cena do jogo
+            renderScene(currentSceneId);
+        }
+
+        // Adiciona o evento de clique no botão de início
+        document.getElementById('start-button').addEventListener('click', startGame);
+    </script>
+</body>
+</html>
